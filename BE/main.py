@@ -36,7 +36,6 @@ from services.model_service import (
     load_model_instance,
     predict_image,
     set_active_model_id,
-    validate_image_quality,
     warmup_models,
 )
 
@@ -192,12 +191,6 @@ async def predict_leaf(
         image.load()
     except (UnidentifiedImageError, OSError) as exc:
         raise HTTPException(status_code=400, detail="File ảnh không hợp lệ") from exc
-
-    try:
-        validate_image_quality(image)
-    except ValueError as exc:
-        image.close()
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     # Xác định model được yêu cầu
     chosen_model_id = (model_name or "").strip()
