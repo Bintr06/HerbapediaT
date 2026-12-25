@@ -259,7 +259,7 @@
                             <span data-active-badge class="text-[11px] font-bold px-2 py-0.5 rounded-full"></span>
                         </div>
                         <h3 class="font-bold text-forest-900 text-base">Quản lý cây thuốc</h3>
-                        <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Thêm mới, sửa hình ảnh Cloudinary, thông tin và cảnh báo an toàn cho 36 loài cây thuốc.</p>
+                        <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Thêm mới, sửa hình ảnh Cloudinary, thông tin và cảnh báo an toàn cho <span id="adminHerbCardCount">42</span> loài cây thuốc.</p>
                     </div>
                     <span class="text-xs font-bold mt-4 text-forest-900 flex items-center gap-1">
                         Truy cập <i data-feather="arrow-right" class="w-3.5 h-3.5"></i>
@@ -489,14 +489,19 @@
                                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Hoạt động tốt
                             </span>
                         </li>
-                        <li class="flex items-center justify-between pb-3 border-b border-gray-100">
-                            <div>
+                        <li class="flex items-center justify-between gap-3 pb-3 border-b border-gray-100">
+                            <div class="min-w-0">
                                 <span class="font-semibold text-gray-700 block">Mô hình nhận diện AI</span>
                                 <span class="text-xs text-gray-400">PyTorch OSR Dual-Model (16 loài lá)</span>
                             </div>
-                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-800 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
-                                EfficientNet-B0 (99.32%) &amp; CustomLeafCNN (97.76%)
-                            </span>
+                            <div id="adminAiModels" class="flex flex-wrap justify-end gap-1.5 max-w-[60%]">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-800 bg-blue-50 px-3 py-1 rounded-full border border-blue-200 whitespace-nowrap">
+                                    EfficientNet-B0 (99.32%)
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-800 bg-blue-50 px-3 py-1 rounded-full border border-blue-200 whitespace-nowrap">
+                                    CustomLeafCNN (97.76%)
+                                </span>
+                            </div>
                         </li>
                         <li class="flex items-center justify-between">
                             <div>
@@ -523,7 +528,7 @@
                             </li>
                             <li class="flex items-center justify-between pb-3 border-b border-gray-100">
                                 <span class="text-gray-600">Môi trường vận hành</span>
-                                <span class="font-semibold text-gray-800">Production Ready</span>
+                                <span id="adminEnvironment" class="font-semibold text-gray-800">Local (Development)</span>
                             </li>
                             <li class="flex items-center justify-between pb-3 border-b border-gray-100">
                                 <span class="text-gray-600">Kiến trúc AI</span>

@@ -1,6 +1,6 @@
 /**
  * HerbaPedia - Module Quản trị Hệ thống (Admin Portal)
- * Quản lý Cây thuốc (36 loài, Cloudinary upload, 20 loài AI nhận diện)
+ * Quản lý Cây thuốc (42 loài, Cloudinary upload, 16 loài AI nhận diện)
  * Quản lý Người dùng (Phân quyền Admin/User, khóa/mở khóa tài khoản)
  * Quản lý Bài viết cộng đồng (Kiểm duyệt, xóa bài vi phạm)
  * Quản trị Hệ thống (Trạng thái FastAPI, MySQL, Cloudinary, AI Models)
@@ -43,6 +43,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const adminSwaggerLink = document.getElementById('adminSwaggerLink');
     if (adminSwaggerLink) {
         adminSwaggerLink.href = `${ADMIN_API}/docs`;
+    }
+    const adminEnvSpan = document.getElementById('adminEnvironment');
+    if (adminEnvSpan) {
+        let isLocalEnv = Boolean(window.HerbaConfig && window.HerbaConfig.isLocalhost);
+        try {
+            const apiHost = new URL(ADMIN_API).hostname;
+            isLocalEnv = (
+                apiHost === 'localhost' ||
+                apiHost === '127.0.0.1' ||
+                apiHost.startsWith('192.168.') ||
+                apiHost.startsWith('10.') ||
+                apiHost.endsWith('.local')
+            );
+        } catch (e) {
+            // Giữ fallback theo HerbaConfig.isLocalhost
+        }
+        adminEnvSpan.textContent = isLocalEnv ? 'Local (Development)' : 'Production';
     }
 
     const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
@@ -468,7 +485,33 @@ document.addEventListener('DOMContentLoaded', () => {
         if (herbCountEl) herbCountEl.textContent = count;
         const tabHerb = document.getElementById('tabHerbCount');
         if (tabHerb) tabHerb.textContent = count;
+        const cardHerb = document.getElementById('adminHerbCardCount');
+        if (cardHerb) cardHerb.textContent = count;
         renderList();
+    }
+
+    async function loadAiModelsStatus() {
+        const container = document.getElementById('adminAiModels');
+        if (!container) return;
+        try {
+            const response = await fetch(`${ADMIN_API}/models`);
+            if (!response.ok) return;
+            const data = await response.json();
+            const models = Array.isArray(data.models) ? data.models : [];
+            if (!models.length) return;
+            container.innerHTML = models.map((model) => {
+                const isActive = Boolean(model.is_active) || model.id === data.active_model;
+                const badgeClass = isActive
+                    ? 'text-emerald-800 bg-emerald-50 border-emerald-200'
+                    : 'text-blue-800 bg-blue-50 border-blue-200';
+                const dotClass = isActive ? 'bg-emerald-500' : 'bg-blue-400';
+                const title = isActive ? 'Đang kích hoạt' : (model.is_available ? 'Sẵn sàng' : 'Chưa tìm thấy file trọng số');
+                const label = model.accuracy ? `${model.name} (${model.accuracy})` : model.name;
+                return `<span title="${escapeHtml(title)}" class="inline-flex items-center gap-1.5 text-xs font-bold ${badgeClass} px-3 py-1 rounded-full border whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>${escapeHtml(label)}</span>`;
+            }).join('');
+        } catch (e) {
+            // Giữ hiển thị mặc định nếu không gọi được /models
+        }
     }
 
     list.addEventListener('click', async (event) => {
@@ -493,6 +536,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('herbSearchInput')?.addEventListener('input', renderList);
     document.getElementById('herbCategoryFilter')?.addEventListener('change', renderList);
     loadHerbs().catch(() => setStatus('Không thể tải dữ liệu. Hãy kiểm tra máy chủ backend và phân quyền Admin.', 'error'));
+    loadAiModelsStatus();
 
     // ==========================================
     // USER MANAGEMENT LOGIC
@@ -1118,7 +1162,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.innerHTML = '<i data-feather="loader" class="w-4 h-4 animate-spin text-[#8CC63F]"></i> <span>Đang làm mới...</span>';
         if (window.feather) feather.replace();
         try {
-            await Promise.all([loadHerbs(), loadUsers(), loadCommunityPostsAdmin()]);
+            await Promise.all([loadHerbs(), loadUsers(), loadCommunityPostsAdmin(), loadAiModelsStatus()]);
             alert('Đã làm mới toàn bộ dữ liệu quản trị thành công!');
         } catch (e) {
             alert('Lỗi làm mới dữ liệu: ' + e.message);
